@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>《新概念英语》第二册 Lesson 54: Sticky fingers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#1a1410; --paper:#faf6f0; --cream:#f2ebe0; --gold:#c4923a; --gold-light:#e8c87a;
+      --rust:#b5441c; --sage:#5a7a5e; --blue:#2d5a8e; --muted:#8a7d6e; --border:#ddd4c4;
+      --white:#ffffff; --correct:#4a8c5c; --wrong:#b5441c;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+    header{background:var(--ink);padding:20px 24px 0;position:sticky;top:0;z-index:100}
+    .header-top{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+    .lesson-badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase}
+    .lesson-title{font-family:'Playfair Display',serif;font-size:clamp(18px,4vw,26px);color:var(--white);flex:1}
+    .lesson-title em{color:var(--gold-light);font-style:italic}
+    nav{display:flex;gap:2px;overflow-x:auto}
+    nav::-webkit-scrollbar{display:none}
+    .tab-btn{
+      background:transparent;border:none;cursor:pointer;padding:10px 18px;font-family:'DM Sans',sans-serif;
+      font-size:13px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;transition:.2s
+    }
+    .tab-btn:hover{color:var(--gold-light)}
+    .tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+    main{padding:28px 20px;max-width:880px;margin:0 auto}
+    .tab-panel{display:none;animation:fadeUp .3s ease}
+    .tab-panel.active{display:block}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .section-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--ink);margin-bottom:6px}
+    .section-sub{font-size:12px;color:var(--muted);margin-bottom:20px;letter-spacing:.5px}
+    .text-card,.grammar-block,.sentence-item,.quiz-q,.notice-card{
+      background:var(--white);border:1px solid var(--border);border-radius:12px
+    }
+    .text-card{padding:28px;line-height:2;margin-bottom:20px}
+    .text-card p{margin-bottom:12px}
+    .text-en{font-size:16px;color:var(--ink)}
+    .text-cn{font-size:14px;color:var(--muted)}
+    .notice-card{padding:18px 20px;margin-bottom:20px;background:#fffaf2}
+    .notice-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:8px}
+    .notice-card p{font-size:13px;line-height:1.8;color:var(--muted)}
+    .word-tip{display:inline;cursor:pointer;border-bottom:2px dotted var(--gold);position:relative}
+    .word-tip:hover{color:var(--gold)}
+    .tooltip{
+      display:none;position:absolute;bottom:130%;left:50%;transform:translateX(-50%);
+      background:var(--ink);color:var(--white);padding:8px 12px;border-radius:8px;font-size:12px;
+      white-space:nowrap;z-index:200;line-height:1.5;min-width:160px;pointer-events:none
+    }
+    .tooltip::after{
+      content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);
+      border:6px solid transparent;border-top-color:var(--ink)
+    }
+    .word-tip:hover .tooltip{display:block}
+    .structure-box{
+      background:var(--cream);border-left:4px solid var(--gold);border-radius:0 8px 8px 0;padding:16px 20px;margin-bottom:16px
+    }
+    .structure-box h4{
+      font-size:12px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px
+    }
+    .structure-box p{font-size:14px;color:var(--ink);line-height:1.8}
+    .vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+    .card-scene{height:200px;perspective:1000px;cursor:pointer}
+    .card-inner{width:100%;height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;position:relative}
+    .card-scene.flipped .card-inner{transform:rotateY(180deg)}
+    .card-front,.card-back{
+      position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:12px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center
+    }
+    .card-front{background:var(--ink);border:1px solid #333}
+    .card-front .word{font-family:'Playfair Display',serif;font-size:22px;color:var(--white);margin-bottom:6px}
+    .card-front .phonetic{font-family:'DM Mono',monospace;font-size:13px;color:var(--gold);margin-bottom:6px}
+    .card-front .pos{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+    .card-front .flip-hint{position:absolute;bottom:10px;font-size:10px;color:#555;letter-spacing:1px}
+    .card-back{background:var(--cream);border:1px solid var(--border);transform:rotateY(180deg)}
+    .card-back .meaning{font-size:15px;font-weight:500;color:var(--ink);margin-bottom:8px}
+    .card-back .collocation{font-size:12px;color:var(--sage);margin-bottom:8px;font-style:italic}
+    .card-back .example{font-size:12px;color:var(--muted);line-height:1.5}
+    .grammar-block{overflow:hidden;margin-bottom:20px}
+    .grammar-header{background:var(--ink);padding:14px 20px;display:flex;align-items:center;gap:10px}
+    .grammar-tag{background:var(--gold);color:var(--ink);font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:1px;text-transform:uppercase}
+    .grammar-name{font-family:'Playfair Display',serif;font-size:16px;color:var(--white)}
+    .grammar-body{padding:20px}
+    .grammar-rule{font-size:14px;color:var(--ink);line-height:1.8;margin-bottom:14px}
+    .formula-box{
+      background:var(--ink);color:var(--gold);font-family:'DM Mono',monospace;font-size:13px;padding:12px 16px;border-radius:8px;margin-bottom:14px;line-height:1.8
+    }
+    .example-sent{background:var(--cream);padding:12px 16px;border-radius:8px;margin-bottom:10px;font-size:14px}
+    .example-sent .en{color:var(--ink);margin-bottom:4px}
+    .example-sent .cn{color:var(--muted);font-size:13px}
+    .sentence-item{overflow:hidden;margin-bottom:16px}
+    .sentence-head{padding:16px 20px;cursor:pointer;display:flex;align-items:flex-start;gap:12px;transition:background .2s}
+    .sentence-head:hover{background:var(--cream)}
+    .sent-num{
+      background:var(--gold);color:var(--ink);font-family:'DM Mono',monospace;font-size:12px;font-weight:700;width:28px;height:28px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px
+    }
+    .sent-text{font-size:15px;color:var(--ink);line-height:1.6;flex:1}
+    .sent-arrow{color:var(--muted);font-size:18px;flex-shrink:0;transition:transform .3s}
+    .sentence-item.open .sent-arrow{transform:rotate(90deg)}
+    .sentence-body{display:none;padding:0 20px 20px;border-top:1px solid var(--border);padding-top:16px}
+    .sentence-item.open .sentence-body{display:block}
+    .parse-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .parse-chunk{background:var(--cream);border-radius:6px;padding:4px 10px;font-size:13px;border:1px solid var(--border)}
+    .parse-chunk span{display:block;font-size:10px;color:var(--gold);font-weight:700}
+    .trans-row{margin-bottom:10px}
+    .trans-row .label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+    .trans-row .text{font-size:14px;color:var(--ink)}
+    .highlight-box{background:#fdf8f0;border-left:3px solid var(--gold);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13px;color:var(--ink);line-height:1.6}
+    .quiz-wrap{max-width:680px}
+    .quiz-q{padding:20px;margin-bottom:16px}
+    .quiz-num{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+    .quiz-text{font-size:15px;color:var(--ink);margin-bottom:14px;line-height:1.6}
+    .quiz-options{display:flex;flex-direction:column;gap:8px}
+    .quiz-opt{
+      background:var(--cream);border:2px solid var(--border);border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer;transition:all .2s;text-align:left
+    }
+    .quiz-opt:hover{border-color:var(--gold);background:#fdf8f0}
+    .quiz-opt.selected{border-color:var(--blue);background:#eef2f9}
+    .quiz-opt.correct-ans{border-color:var(--correct);background:#eef5f0;color:var(--correct);font-weight:600}
+    .quiz-opt.wrong-ans{border-color:var(--wrong);background:#fdf0ee;color:var(--wrong)}
+    .quiz-explain{display:none;margin-top:10px;padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.6;background:var(--cream);color:var(--muted);border-left:3px solid var(--gold)}
+    .quiz-explain.show{display:block}
+    .submit-btn{
+      background:var(--ink);color:var(--gold);border:none;border-radius:10px;padding:14px 32px;font-size:15px;font-weight:600;cursor:pointer;width:100%;
+      font-family:'Playfair Display',serif;letter-spacing:.5px;transition:background .2s;margin-bottom:20px
+    }
+    .submit-btn:hover{background:#2d2520}
+    .score-card{display:none;background:var(--ink);border-radius:16px;padding:32px;text-align:center;margin-bottom:20px}
+    .score-card.show{display:block}
+    .score-num{font-family:'Playfair Display',serif;font-size:56px;color:var(--gold);line-height:1;margin-bottom:8px}
+    .score-label{font-size:14px;color:var(--muted);margin-bottom:16px}
+    .score-msg{font-size:16px;color:var(--white);line-height:1.6}
+    .retry-btn{background:transparent;border:2px solid var(--gold);color:var(--gold);border-radius:8px;padding:10px 24px;font-size:14px;cursor:pointer;margin-top:16px;transition:all .2s}
+    .retry-btn:hover{background:var(--gold);color:var(--ink)}
+    .speak-btn{
+      display:inline-flex;align-items:center;gap:6px;
+      margin-left:10px;padding:6px 10px;border-radius:8px;
+      border:1px solid var(--border);background:var(--cream);
+      color:var(--ink);font-size:12px;cursor:pointer;vertical-align:middle
+    }
+    .speak-btn:hover{border-color:var(--gold);background:#fdf8f0}
+    .inline-audio-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .inline-audio-row .line-text{flex:1}
+
+    @media(max-width:560px){
+      .vocab-grid{grid-template-columns:1fr 1fr}
+      .parse-chunk{font-size:12px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <span class="lesson-badge">NCE · Book 2 · Lesson 54</span>
+    <h1 class="lesson-title"><em>Sticky fingers</em></h1>
+  </div>
+  <nav>
+    <button class="tab-btn active" onclick="switchTab('text', this)">📖 课文</button>
+    <button class="tab-btn" onclick="switchTab('vocab', this)">📚 词汇</button>
+    <button class="tab-btn" onclick="switchTab('grammar', this)">🔧 语法</button>
+    <button class="tab-btn" onclick="switchTab('sentences', this)">🔍 句析</button>
+    <button class="tab-btn" onclick="switchTab('quiz', this)">✏️ 测验</button>
+  </nav>
+</header>
+
+<main>
+  <div id="tab-text" class="tab-panel active">
+    <h2 class="section-title">课文学习页</h2>
+    <p class="section-sub">已修正结构错误、标题错误，并统一为 Lesson 54 主题</p>
+    <div class="notice-card" style="margin-top:-6px;">
+      <div class="notice-title">🔊 朗读与跟读说明</div>
+      <p>本页加入了浏览器本地朗读功能。可点击“朗读本页英文梳理”播放，也可以点击每段/每句后的“跟读”按钮逐段练习。<strong>注意：</strong>这是浏览器 TTS 语音，是否有自然英文音色取决于你当前设备和浏览器；若浏览器不支持或没有可用英文语音，按钮可能无声。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+        <button class="check-btn" onclick="speakBySelector('.summary-read')">▶ 朗读本页英文梳理</button>
+        <button class="check-btn" onclick="stopSpeaking()" style="background:var(--ink);color:var(--gold);">■ 停止朗读</button>
+      </div>
+    </div>
+
+
+    <div class="notice-card">
+      <div class="notice-title">说明</div>
+      <p>本页已统一为《新概念英语》第二册 Lesson 54: Sticky fingers 的学习主题，但为了避免直接复制受版权保护的原课文全文，这里提供的是<strong>学习版梳理</strong>：包括内容概要、词汇、语法、句型分析和测验。页面结构、标题、导航和脚本均已修正为单一有效 HTML 文档。</p>
+    </div>
+
+    <div class="text-card text-en">
+      <p><strong>Lesson Summary (English)</strong></p>
+      <div class="inline-audio-row"><p class="summary-read line-text">After breakfast, the writer sent the children to school and returned home while the house was still quiet. She decided to prepare something for tea and soon became busy in the kitchen. Her hands were covered with sticky pastry, and just at that inconvenient moment the telephone rang.</p><button class="speak-btn" onclick="speakText(this, this.previousElementSibling.innerText)">🔊 跟读</button></div>
+      <div class="inline-audio-row"><p class="summary-read line-text">Later, when her husband came home with friends, another interruption followed. The writer had to stop what she was doing again. The title <span class="word-tip">Sticky fingers<span class="tooltip">sticky /ˈstɪki/ adj. 黏的<br>sticky fingers 字面：黏糊糊的手指</span></span> refers to her hands being covered in pastry while she was making food.</p><button class="speak-btn" onclick="speakText(this, this.previousElementSibling.innerText)">🔊 跟读</button></div>
+      <div class="inline-audio-row"><p class="summary-read line-text">The story is light, domestic, and humorous. Its charm comes from the ordinary scene: cooking, interruptions, and the small frustration of being disturbed at exactly the wrong time.</p><button class="speak-btn" onclick="speakText(this, this.previousElementSibling.innerText)">🔊 跟读</button></div>
+    </div>
+
+    <div class="text-card text-cn">
+      <p><strong>中文梳理</strong></p>
+      <p>早饭后，作者送孩子上学，回到家时屋里很安静，于是决定为下午茶做点吃的。她在厨房里忙着和面、处理食材，手上沾满了黏糊糊的面团。偏偏就在这个时候，电话响了。</p>
+      <p>到了晚上，丈夫又带着朋友回家，作者再次被打断。整篇课文描写的是一种很日常、很生活化的小场景：正在忙家务时，接连被外界事情打断，从而形成一种轻微却真实的幽默感。</p>
+      <p><strong>Sticky fingers</strong> 这里不是“偷东西”的意思，而是字面义：<strong>手指黏糊糊的</strong>，因为手上沾了面团或油酥皮。</p>
+    </div>
+
+    <div class="structure-box">
+      <h4>📐 文章结构</h4>
+      <p><strong>体裁：</strong>第一人称生活叙事<br>
+      <strong>结构：</strong>安静的早晨 → 决定做点心 → 双手沾满面团 → 电话打断 → 晚上再次被打断 → 形成生活化幽默<br>
+      <strong>主题：</strong>日常生活中的小插曲与轻松幽默<br>
+      <strong>标题理解：</strong><em>Sticky fingers</em> 在本课中主要是字面义，不是“有偷窃习惯的人”。</p>
+    </div>
+
+    <div class="structure-box" style="border-left-color:var(--sage)">
+      <h4 style="color:var(--sage)">🌟 学习重点</h4>
+      <p>本课适合练习以下内容：<br>
+      1. 一般过去时叙事顺序<br>
+      2. 过去进行时表示“当时正在进行”<br>
+      3. 生活场景词汇：pastry, flour, butter, telephone, interruption<br>
+      4. 标题中的一词多义和语境辨义</p>
+    </div>
+  </div>
+
+  <div id="tab-vocab" class="tab-panel">
+    <h2 class="section-title">重点词汇</h2>
+    <p class="section-sub">点击卡片翻转查看释义与搭配</p>
+    <div class="vocab-grid" id="vocabGrid"></div>
+  </div>
+
+  <div id="tab-grammar" class="tab-panel">
+    <h2 class="section-title">核心语法</h2>
+    <p class="section-sub">本课更适合聚焦：一般过去时 + 过去进行时</p>
+
+    <div class="grammar-block">
+      <div class="grammar-header">
+        <span class="grammar-tag">G1</span>
+        <span class="grammar-name">一般过去时：叙述过去发生的动作</span>
+      </div>
+      <div class="grammar-body">
+        <div class="formula-box">
+          主语 + 动词过去式 + 其他
+        </div>
+        <p class="grammar-rule">本课属于典型叙事文，主要用一般过去时来推进故事：作者做了什么、电话何时响、丈夫何时回家，都是按过去时间顺序展开。</p>
+        <div class="example-sent">
+          <div class="en">She returned home and decided to make something for tea.</div>
+          <div class="cn">她回到家，决定做点下午茶。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grammar-block">
+      <div class="grammar-header">
+        <span class="grammar-tag">G2</span>
+        <span class="grammar-name">过去进行时：表示过去某一时刻正在进行</span>
+      </div>
+      <div class="grammar-body">
+        <div class="formula-box">
+          主语 + was / were + doing
+        </div>
+        <p class="grammar-rule">当作者正在厨房忙碌、双手满是面团时，电话突然响起。这里非常适合用“过去进行时 + 一般过去时”的组合，表示一个背景动作被另一个突然事件打断。</p>
+        <div class="example-sent">
+          <div class="en">She was making pastry when the telephone rang.</div>
+          <div class="cn">她正在做酥皮点心时，电话响了。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grammar-block">
+      <div class="grammar-header">
+        <span class="grammar-tag">G3</span>
+        <span class="grammar-name">标题辨义：sticky fingers</span>
+      </div>
+      <div class="grammar-body">
+        <p class="grammar-rule"><strong>sticky fingers</strong> 有两种常见理解：<br>
+        1. 字面义：手上黏糊糊的<br>
+        2. 引申义：有小偷小摸习惯的人<br><br>
+        但在本课的厨房场景里，应优先理解为<strong>字面义</strong>。</p>
+        <div class="example-sent">
+          <div class="en">Her fingers were sticky with pastry.</div>
+          <div class="cn">她的手指因为沾了面团而黏糊糊的。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-sentences" class="tab-panel">
+    <h2 class="section-title">句型精析</h2>
+    <p class="section-sub">点击展开查看句子结构与中文说明</p>
+    <div id="sentenceList"></div>
+  </div>
+
+  <div id="tab-quiz" class="tab-panel">
+    <h2 class="section-title">综合测验</h2>
+    <p class="section-sub">5道题，每题20分，提交后查看解析</p>
+    <div class="quiz-wrap">
+      <div id="quizContainer"></div>
+      <button class="submit-btn" id="submitBtn" onclick="submitQuiz()">提交答案</button>
+      <div class="score-card" id="scoreCard">
+        <div class="score-num" id="scoreNum">0/5</div>
+        <div class="score-label">答对题数</div>
+        <div class="score-msg" id="scoreMsg"></div>
+        <button class="retry-btn" onclick="resetQuiz()">重新作答</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+function switchTab(id, btn){
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const vocabData = [
+  { word: 'sticky', phonetic: '/ˈstɪki/', pos: 'adjective', meaning: '黏的；黏糊糊的', collocation: 'sticky fingers / sticky pastry', example: 'My hands were sticky after I touched the dough.' },
+  { word: 'finger', phonetic: '/ˈfɪŋɡə/', pos: 'noun', meaning: '手指', collocation: 'on one’s fingers', example: 'There was flour all over her fingers.' },
+  { word: 'pastry', phonetic: '/ˈpeɪstri/', pos: 'noun', meaning: '酥皮；面点外皮', collocation: 'sticky pastry / make pastry', example: 'She was busy making pastry in the kitchen.' },
+  { word: 'interrupt', phonetic: '/ˌɪntəˈrʌpt/', pos: 'verb', meaning: '打断；中断', collocation: 'interrupt somebody / interrupt work', example: 'The telephone interrupted her work.' },
+  { word: 'annoying', phonetic: '/əˈnɔɪɪŋ/', pos: 'adjective', meaning: '令人心烦的', collocation: 'nothing could be more annoying', example: 'It was annoying to stop cooking at that moment.' },
+  { word: 'telephone', phonetic: '/ˈtelɪfəʊn/', pos: 'noun', meaning: '电话', collocation: 'the telephone rang', example: 'Just then, the telephone rang.' },
+  { word: 'exactly', phonetic: '/ɪɡˈzæktli/', pos: 'adverb', meaning: '恰好；正好', collocation: 'at exactly that moment', example: 'At exactly that moment, someone called.' },
+  { word: 'flour', phonetic: '/ˈflaʊə/', pos: 'noun', meaning: '面粉', collocation: 'mix flour and butter', example: 'She mixed flour with butter.' }
+];
+
+function buildVocab(){
+  const grid = document.getElementById('vocabGrid');
+  vocabData.forEach(v => {
+    const scene = document.createElement('div');
+    scene.className = 'card-scene';
+    scene.innerHTML = `
+      <div class="card-inner">
+        <div class="card-front">
+          <div class="word">${v.word}</div>
+          <div class="phonetic">${v.phonetic}</div>
+          <div class="pos">${v.pos}</div>
+          <div class="flip-hint">TAP TO FLIP ↻</div>
+        </div>
+        <div class="card-back">
+          <div class="meaning">${v.meaning}</div>
+          <div class="collocation">📎 ${v.collocation}</div>
+          <div class="example">💬 ${v.example}</div>
+        </div>
+      </div>`;
+    scene.addEventListener('click', () => scene.classList.toggle('flipped'));
+    grid.appendChild(scene);
+  });
+}
+buildVocab();
+
+const sentences = [
+  {
+    text: 'She decided to make something for tea.',
+    chunks: [
+      { text: 'She', label: '主语 S' },
+      { text: 'decided', label: '谓语 V' },
+      { text: 'to make something for tea', label: '不定式结构' }
+    ],
+    literal: '她决定做点东西当下午茶。',
+    natural: '她决定做点茶点。',
+    highlight: 'decide to do 是高频结构，表示“决定去做某事”。'
+  },
+  {
+    text: 'Her fingers were sticky with pastry.',
+    chunks: [
+      { text: 'Her fingers', label: '主语 S' },
+      { text: 'were', label: '系动词 V' },
+      { text: 'sticky', label: '表语' },
+      { text: 'with pastry', label: '伴随说明' }
+    ],
+    literal: '她的手指因为沾了面团而黏糊糊的。',
+    natural: '她满手都是黏黏的面团。',
+    highlight: 'be sticky with... 可表示“因……而黏糊糊的”。'
+  },
+  {
+    text: 'She was working in the kitchen when the telephone rang.',
+    chunks: [
+      { text: 'She', label: '主语 S' },
+      { text: 'was working', label: '谓语 V（过去进行时）' },
+      { text: 'in the kitchen', label: '地点状语' },
+      { text: 'when the telephone rang', label: '时间从句（一般过去时）' }
+    ],
+    literal: '电话响的时候，她正在厨房忙活。',
+    natural: '她正忙着做饭，电话忽然响了。',
+    highlight: '过去进行时 + when + 一般过去时，是典型的“背景动作 + 突发事件”结构。'
+  },
+  {
+    text: 'Nothing could be more annoying.',
+    chunks: [
+      { text: 'Nothing', label: '主语 S' },
+      { text: 'could be', label: '谓语 V' },
+      { text: 'more annoying', label: '表语' }
+    ],
+    literal: '没有什么能比这更烦人了。',
+    natural: '真是烦得不能再烦了。',
+    highlight: 'Nothing could be more + adj. 是很自然的强调句型。'
+  },
+  {
+    text: 'The title “Sticky fingers” should be understood literally here.',
+    chunks: [
+      { text: 'The title “Sticky fingers”', label: '主语 S' },
+      { text: 'should be understood', label: '谓语 V（被动）' },
+      { text: 'literally', label: '方式状语' },
+      { text: 'here', label: '语境状语' }
+    ],
+    literal: '这里标题“Sticky fingers”应按字面理解。',
+    natural: '这课标题这里要按字面义来理解。',
+    highlight: 'literally 表“按字面意思地”；这里也顺带训练 should be done 的被动结构。'
+  }
+];
+
+function buildSentences(){
+  const container = document.getElementById('sentenceList');
+  sentences.forEach((s, i) => {
+    const item = document.createElement('div');
+    item.className = 'sentence-item';
+    const chunkHTML = s.chunks.map(c => `<div class="parse-chunk"><span>${c.label}</span>${c.text}</div>`).join('');
+    item.innerHTML = `
+      <div class="sentence-head" onclick="toggleSent(this)">
+        <div class="sent-num">${i+1}</div>
+        <div class="sent-text">${s.text}<button class="speak-btn" onclick="event.stopPropagation(); speakText(this, ${JSON.stringify(s.text)})">🔊 跟读</button></div>
+        <div class="sent-arrow">›</div>
+      </div>
+      <div class="sentence-body">
+        <div class="parse-row">${chunkHTML}</div>
+        <div class="trans-row"><div class="label">直译</div><div class="text">${s.literal}</div></div>
+        <div class="trans-row"><div class="label">意译</div><div class="text">${s.natural}</div></div>
+        <div class="highlight-box">💡 ${s.highlight}</div>
+      </div>`;
+    container.appendChild(item);
+  });
+}
+function toggleSent(head){
+  head.parentElement.classList.toggle('open');
+}
+buildSentences();
+
+const quizData = [
+  {
+    q: '在本课里，sticky fingers 最合适的理解是：',
+    opts: ['有偷窃习惯的人', '手指黏糊糊的', '手指很灵巧', '手很冷'],
+    ans: 1,
+    explain: '本课是厨房做点心场景，应按字面义理解为“手指黏糊糊的”。'
+  },
+  {
+    q: '哪一句最适合表达“她正在做点心时，电话响了”？',
+    opts: [
+      'She made pastry when the telephone was ringing.',
+      'She was making pastry when the telephone rang.',
+      'She has made pastry when the telephone rang.',
+      'She is making pastry when the telephone rang.'
+    ],
+    ans: 1,
+    explain: '过去进行时表示背景动作，rang 表示突然发生的事件。'
+  },
+  {
+    q: 'Nothing could be more annoying. 这句话最接近：',
+    opts: ['这根本不烦人', '这有一点烦人', '没有比这更烦人的了', '这很有趣'],
+    ans: 2,
+    explain: '这是英语中的强调表达，意思是“没有比这更烦人的了”。'
+  },
+  {
+    q: '本课更适合重点学习哪组时态？',
+    opts: ['一般将来时 + 现在进行时', '现在完成时 + 过去完成时', '一般过去时 + 过去进行时', '一般现在时 + 现在完成时'],
+    ans: 2,
+    explain: '因为这是叙事类课文，动作推进主要靠一般过去时，背景动作常用过去进行时。'
+  },
+  {
+    q: '标题 Sticky fingers 的场景核心是什么？',
+    opts: ['办公室写作', '街头购物', '厨房做点心时被打断', '机场旅行'],
+    ans: 2,
+    explain: '这课的核心场景是作者在厨房做吃的，手上沾满面团，又被电话等事情打断。'
+  }
+];
+
+let userAnswers = new Array(quizData.length).fill(-1);
+let submitted = false;
+
+function buildQuiz(){
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  userAnswers = new Array(quizData.length).fill(-1);
+  submitted = false;
+  document.getElementById('scoreCard').classList.remove('show');
+  document.getElementById('submitBtn').style.display = 'block';
+
+  quizData.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `
+      <div class="quiz-num">Question ${qi+1} / ${quizData.length}</div>
+      <div class="quiz-text">${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((o, oi) => `<button class="quiz-opt" onclick="selectOpt(${qi},${oi},this)">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}
+      </div>
+      <div class="quiz-explain" id="explain-${qi}">${q.explain}</div>`;
+    container.appendChild(div);
+  });
+}
+
+function selectOpt(qi, oi, btn){
+  if (submitted) return;
+  const opts = btn.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  userAnswers[qi] = oi;
+}
+
+function submitQuiz(){
+  submitted = true;
+  let score = 0;
+  quizData.forEach((q, qi) => {
+    const opts = document.querySelectorAll(`.quiz-q:nth-child(${qi+1}) .quiz-opt`);
+    opts.forEach((btn, oi) => {
+      if (oi === q.ans) btn.classList.add('correct-ans');
+      if (oi === userAnswers[qi] && oi !== q.ans) btn.classList.add('wrong-ans');
+    });
+    document.getElementById('explain-' + qi).classList.add('show');
+    if (userAnswers[qi] === q.ans) score++;
+  });
+  const msgs = [
+    '继续加油，再把文章场景和标题含义记牢一些！📖',
+    '有进步，时态和标题理解还可以再稳一点！💪',
+    '已经掌握一半以上了，再练练就更顺了！✨',
+    '很棒，离完全掌握只差一点点！🌟',
+    '差一点满分！再仔细检查时态题！⭐',
+    '🎉 全部答对！Lesson 54 的核心点已经掌握得很好！'
+  ];
+  document.getElementById('scoreNum').textContent = score + '/5';
+  document.getElementById('scoreMsg').textContent = msgs[score];
+  document.getElementById('scoreCard').classList.add('show');
+  document.getElementById('submitBtn').style.display = 'none';
+}
+
+function resetQuiz(){
+  buildQuiz();
+}
+
+let currentUtterance = null;
+
+function pickEnglishVoice() {
+  const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  if (!voices || !voices.length) return null;
+  return voices.find(v => /en[-_]/i.test(v.lang) && /Samantha|Karen|Daniel|Google|Microsoft|Alex|Victoria/i.test(v.name))
+      || voices.find(v => /en[-_]/i.test(v.lang))
+      || voices[0];
+}
+
+function speakText(btn, text) {
+  if (!('speechSynthesis' in window)) {
+    alert('当前浏览器不支持朗读功能。');
+    return;
+  }
+  stopSpeaking();
+  const cleanText = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!cleanText) return;
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  const voice = pickEnglishVoice();
+  if (voice) {
+    utter.voice = voice;
+    utter.lang = voice.lang || 'en-US';
+  } else {
+    utter.lang = 'en-US';
+  }
+  utter.rate = 0.92;
+  utter.pitch = 1;
+  utter.onstart = () => {
+    if (btn) btn.innerHTML = '⏸ 朗读中';
+  };
+  utter.onend = () => {
+    if (btn) btn.innerHTML = '🔊 跟读';
+    currentUtterance = null;
+  };
+  utter.onerror = () => {
+    if (btn) btn.innerHTML = '🔊 跟读';
+    currentUtterance = null;
+  };
+  currentUtterance = utter;
+  window.speechSynthesis.speak(utter);
+}
+
+function speakBySelector(selector) {
+  const nodes = Array.from(document.querySelectorAll(selector));
+  const texts = nodes.map(n => n.innerText.trim()).filter(Boolean);
+  if (!texts.length) return;
+  speakText(null, texts.join(' '));
+}
+
+function stopSpeaking() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  document.querySelectorAll('.speak-btn').forEach(btn => btn.innerHTML = '🔊 跟读');
+  currentUtterance = null;
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    window.speechSynthesis.getVoices();
+  };
+}
+buildQuiz();
+</script>
+</body>
+</html>
